@@ -1,0 +1,182 @@
+[
+  {
+    "question": "What is the name of the benchmark introduced in the RoCo paper?",
+    "ground_truth": "The benchmark introduced is called RoCoBench.",
+    "context_required": ["benchmark name", "page 1 abstract", "page 2 introduction"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "How many tasks are included in RoCoBench?",
+    "ground_truth": "RoCoBench includes 6 tasks.",
+    "context_required": ["task count", "page 2 section 1", "page 4 section 4"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "Which robot models are used in the real-world experiment?",
+    "ground_truth": "The real-world experiment uses a 6DoF UR5E arm with a suction gripper.",
+    "context_required": ["robot hardware", "page 16 section 12.2", "real-world setup"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "What is the motion planning algorithm used after extracting goal configurations?",
+    "ground_truth": "An RRT-based multi-arm motion planner is used after extracting goal configurations.",
+    "context_required": ["motion planning method", "page 2 section 2", "page 4 section 3.3"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What are the three key properties used to define each task in RoCoBench?",
+    "ground_truth": "The three key properties are: Task decomposition, Observation space, and Workspace overlap.",
+    "context_required": ["task properties", "page 4 section 4", "table 1"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What is the purpose of the multi-agent dialog in RoCo?",
+    "ground_truth": "The multi-agent dialog allows robots to discuss tasks in natural language, exchange information, and coordinate strategies, especially when they have asymmetric observation spaces and capabilities.",
+    "context_required": ["dialog purpose", "page 2 section 1", "page 2 section 3.1"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What types of feedback are provided to LLM agents during planning?",
+    "ground_truth": "Feedback includes environment validations such as IK failures or collisions, which are provided until a valid plan is proposed.",
+    "context_required": ["feedback types", "page 2 section 1", "page 2 section 3.1"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "Which task in RoCoBench requires sequential sub-task execution?",
+    "ground_truth": "The Make Sandwich task requires sequential execution, as food items must be stacked in the correct order.",
+    "context_required": ["sequential tasks", "page 4 section 4", "table 1"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "How does RoCo handle errors in object detection during real-world experiments?",
+    "ground_truth": "RoCo's performance is bottlenecked by incorrect object detection from OWL-ViT, which can lead to picking wrong objects or no objects, resulting in failure or increased steps.",
+    "context_required": ["real-world limitations", "page 6 section 5.4", "page 7 section 7"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What is the success rate of GPT-4 in the 3D path planning toy example, and how many attempts does it take on average?",
+    "ground_truth": "GPT-4 achieves an 86.7% success rate over 30 runs, with an average of 2.73 attempts.",
+    "context_required": ["GPT-4 path planning results", "page 4 section 3.3", "toy example"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "Compare the performance of the oracle planner ('Central Plan') with the dialog-based method ('Dialog') in the Pack Grocery task.",
+    "ground_truth": "In the Pack Grocery task, the oracle planner shows better capability in waypoint planning and incorporating feedback compared to the dialog-based method.",
+    "context_required": ["comparative results", "page 5 section 5.1", "table 2"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "How does RoCo demonstrate zero-shot adaptation to task variations, and what are the three categories tested?",
+    "ground_truth": "RoCo demonstrates zero-shot adaptation by leveraging LLMs' few-shot ability without retraining. The three variation categories tested are: Object Initialization, Task Goal, and Robot Capability.",
+    "context_required": ["adaptation categories", "page 6 section 5.3", "figure 5"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What are the main limitations of RoCo as identified by the authors?",
+    "ground_truth": "The main limitations are: reliance on oracle state information in simulation, open-loop execution of motion trajectories, and LLM-query efficiency issues including cost and response delay.",
+    "context_required": ["limitations", "page 7 section 7"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "Which LLM models are evaluated in the multi-agent reasoning dataset, and which performs best?",
+    "ground_truth": "The models evaluated are GPT-4 (two versions), GPT-3.5-turbo, and Claude-v1. GPT-4 leads performance across all categories.",
+    "context_required": ["LLM comparisons", "page 7 section 6.2", "table 4"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "Describe the three components of the RoCo framework and how they integrate.",
+    "ground_truth": "RoCo's three components are: 1) Multi-Agent Dialog via LLMs for communication, 2) Feedback-improved sub-task planning with environment validation, and 3) LLM-informed motion planning using RRT with extracted goal configurations. They integrate by using dialog to generate plans, validating them with feedback, and then executing via motion planning.",
+    "context_required": ["framework components", "page 1 abstract", "page 2 section 1", "page 3 section 3"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "methodology"
+  }
+]

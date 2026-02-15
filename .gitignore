@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# Environment
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Data & Vector Store
+data/*.pdf
+data/*.txt
+data/*.md
+!data/.gitkeep
+vector_store/chroma_db/
+vector_store/*.db
+!vector_store/.gitkeep
+
+# Evaluation results (keep only what you want to showcase)
+evaluation/results/
+evaluation/results_llm/runs/
+evaluation/__pycache__/
+evaluation/evaluators/__pycache__/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

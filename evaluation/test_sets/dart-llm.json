@@ -1,0 +1,158 @@
+[
+  {
+    "question": "How many key components does the DART-LLM framework comprise?",
+    "ground_truth": "DART-LLM comprises four key components.",
+    "context_required": ["Abstract section", "list of components"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "Which LLM achieved the highest success rate in DART-LLM experiments?",
+    "ground_truth": "DeepSeek-r1-671B achieved the highest success rate.",
+    "context_required": ["Abstract section", "experimental results summary"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "How many high-level natural language instructions are included in the benchmark dataset?",
+    "ground_truth": "The dataset comprises 102 high-level instructions.",
+    "context_required": ["Page 5, dataset description", "breakdown of task levels"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "What does the acronym DAG stand for in the DART-LLM framework?",
+    "ground_truth": "DAG stands for Directed Acyclic Graph.",
+    "context_required": ["Introduction or problem formulation", "dependency modeling explanation"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "What are the five evaluation metrics used to assess DART-LLM?",
+    "ground_truth": "The five evaluation metrics are: SR (Success Rate), IPA (Instruction Parsing Accuracy), DSR (Dependency Satisfaction Rate), SGSR (Semantic Grounding Success Rate), and RTR (Response Time Reliability).",
+    "context_required": ["Page 6, Evaluation Metrics section", "definitions of each metric"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What are the three main modules of the DART-LLM system architecture?",
+    "ground_truth": "The three main modules are: the Sensor Module, the Intelligent Command Interface Module, and the Actuation Module.",
+    "context_required": ["Page 3, Fig. 1 description", "system architecture overview"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What are the two categories of atomic action skills used in the Actuation Module?",
+    "ground_truth": "The two categories are: navigation skills and robot-specific skills.",
+    "context_required": ["Page 5, Task Execution and Grounding section", "skill categorization"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "How does DART-LLM update its object map database?",
+    "ground_truth": "DART-LLM updates the object map database using a VLM-based object detector module that processes bird's-eye views from UAVs, generates candidate bounding boxes via selective search, and identifies objects using a CLIP-based model.",
+    "context_required": ["Page 5, Update Object Map Database section", "VLM detector workflow"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What is the main limitation of the SMART-LLM baseline that DART-LLM addresses?",
+    "ground_truth": "SMART-LLM does not explicitly handle task dependencies, generates Python code that requires manual execution, and lacks real-time LLM inference capabilities, which DART-LLM overcomes through DAG-based dependency modeling and end-to-end real-time execution.",
+    "context_required": ["Page 1-2, related work comparison", "Table I and SMART-LLM critique"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "How does the Breakdown Function Parser assign robots to subtasks if the QA LLM does not specify a robot?",
+    "ground_truth": "If the QA LLM does not specify a robot for a subtask, the Breakdown Function Parser finds an available robot of the specified type from the robot set with the matching skill required for the subtask.",
+    "context_required": ["Page 5, Dependency-Aware Task Parsing and Robot Assignment section", "Breakdown Function Parser logic"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "Compare the performance of DART-LLM using Llama-3.1-8B and DeepSeek-r1-671B in terms of Success Rate (SR) and Response Time Reliability (RTR) across all three task levels.",
+    "ground_truth": "DeepSeek-r1-671B achieved higher SR (0.97 at L2, 0.94 at L3), while Llama-3.1-8B achieved higher RTR (0.96 at L1, 0.90 at L2, 0.86 at L3). Llama-3.1-8B maintained strong real-time reliability despite its smaller size.",
+    "context_required": ["Page 6-7, experimental results", "Table V", "performance analysis"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.6
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "Explain how DART-LLM's dependency-aware task decomposition improves performance for smaller LLMs like Llama-3.1-8B, based on the ablation study results.",
+    "ground_truth": "The ablation study showed that without DAG-based dependency modeling, Llama-3.1-8B's SR dropped from 0.84 to 0.45 on L3 tasks. Explicit dependency modeling compensates for smaller models' limited reasoning capabilities, enabling competitive performance on complex tasks.",
+    "context_required": ["Page 7, Ablation Study section", "Fig. 3 explanation", "performance gap analysis"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What are the main contributions of the DART-LLM paper?",
+    "ground_truth": "The paper makes three main contributions: 1) A dependency-aware task decomposition mechanism using DAGs, 2) An end-to-end real-time execution framework, and 3) A benchmark dataset of 102 high-level instructions for construction robot tasks across three complexity levels.",
+    "context_required": ["Page 2, contributions list", "Introduction and dataset description"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "interpretation"
+  }
+]

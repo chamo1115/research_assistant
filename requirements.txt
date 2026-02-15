@@ -1,0 +1,27 @@
+# ===========================================
+# COMPATIBLE REQUIREMENTS FOR GEMINI RAG AI
+# ===========================================
+# Core dependencies (MUST BE THESE VERSIONS)
+packaging==23.2
+protobuf==4.25.3
+wheel==0.42.0
+
+# Google Gemini ecosystem
+google-generativeai>=0.3.1,<0.4.0
+langchain-google-genai>=0.0.10,<0.1.0
+
+# Vector database
+chromadb>=0.4.24,<0.5.0
+
+# LangChain ecosystem
+langchain>=0.1.0,<0.2.0
+langchain-core>=0.1.0,<0.2.0
+langchain-community>=0.0.10,<0.1.0
+
+# Utilities
+pypdf>=3.17.0
+python-dotenv>=1.0.0
+pandas>=2.1.0,<2.2.0
+
+# Evaluation (FOR PHASE 2 - COMMENT OUT FOR NOW)
+# ragas>=0.1.0,<0.2.0

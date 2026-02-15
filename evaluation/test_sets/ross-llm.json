@@ -1,0 +1,170 @@
+[
+  {
+    "question": "What is the name of the robot arm and gripper used in the real-world experiments?",
+    "ground_truth": "A Universal Robots UR5 arm equipped with a Robotiq 2-finger gripper (2F-85) was used.",
+    "context_required": ["robot hardware", "page 8 section 4.1", "experimental setup"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "Which open-source language model was used for task execution in the experiments?",
+    "ground_truth": "The Deepseek 7B Coder model was used.",
+    "context_required": ["LLM model used", "page 8 section 4.1", "language model details"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "What was the average task completion time for Task 1 in the remote supervisory control experiment?",
+    "ground_truth": "The average time for Task 1 was 6 minutes and 9 seconds.",
+    "context_required": ["remote control results", "page 14 table 1", "task times"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "How many participants took part in the remote supervisory control user study?",
+    "ground_truth": "Seven volunteers participated in the remote supervisory control experiment.",
+    "context_required": ["participant count", "page 14 section 4.6", "user study details"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "What are the three behavior representation modes supported by ROS-LLM?",
+    "ground_truth": "The three behavior modes are sequence, behavior tree, and state machine.",
+    "context_required": ["behavior modes", "page 1 abstract", "page 7 section 3.5"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "How does ROS-LLM update the atomic action library through imitation learning?",
+    "ground_truth": "Non-experts can update the atomic action library via kinesthetic teaching or teleoperation demonstrations, which are captured and represented using Dynamic Movement Primitives (DMPs) and then added as ROS services with textual descriptions.",
+    "context_required": ["imitation learning process", "page 7-8 section 3.6", "library update mechanism"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What is the purpose of the 'observation_manager' ROS package in the ROS-LLM framework?",
+    "ground_truth": "The 'observation_manager' package queries multiple sensors and maps sensor readings to textual representations, providing environmental observations in text form as input to the language model.",
+    "context_required": ["observation manager role", "page 6 section 3.2", "environment observation"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What types of human feedback were found to be most effective for correcting LLM policy errors?",
+    "ground_truth": "Specific, actionable feedback that directly corrects the decision-making process or clarifies task objectives—such as repeating commands with correct sequences or explicitly instructing corrective actions—was most effective.",
+    "context_required": ["effective feedback types", "page 17 section 5.2.1", "policy correction"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "How did the system handle prompt sensitivity in terms of wording variations?",
+    "ground_truth": "The system was sensitive to minor wording variations (e.g., 'another cube' vs. 'the other cube'), but robust to others (e.g., 'put box' vs. 'move box'), indicating inconsistent linguistic flexibility.",
+    "context_required": ["prompt sensitivity", "page 15-16 section 5.1.1", "language robustness"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What was the observed network latency in the remote supervisory control experiment, and how did it affect performance?",
+    "ground_truth": "A lag of approximately 2-3 seconds was observed due to the long distance between Europe and Asia, but participants still successfully completed tasks using the language interface.",
+    "context_required": ["network latency", "page 14 section 4.6", "remote control challenges"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "How does ROS-LLM's approach to behavior generation differ from prior works like Btgenbot and FSA?",
+    "ground_truth": "ROS-LLM dynamically generates executable action sequences directly from natural language, whereas Btgenbot and FSA translate language into fixed structures like behavior trees or state machines, which are more rigid and less adaptable.",
+    "context_required": ["comparison with related work", "page 18 section 6.1", "flexibility vs rigidity"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "Explain the role of the failure flag in ROS-LLM's problem formulation and its limitations.",
+    "ground_truth": "The failure flag indicates task success (0) or failure (1) and is used in the reward function to guide behavior selection. Limitations include dependence on simple hard-coded rules, difficulty in judging success for vague commands, and inadequate guidance for complex multi-step tasks.",
+    "context_required": ["failure flag role", "page 4-5 section 2", "page 21 section 8.2", "reward function limitations"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "What are the main contributions of ROS-LLM as listed in the paper, and how do they address the bottleneck of expert reliance?",
+    "ground_truth": "The contributions are: 1) A framework for intuitive robot programming via natural language and ROS context; 2) Integration of open-source LLMs with an atomic action library for long-horizon tasks; 3) A real-world kitchen setup with prompting insights; 4) Demonstration in diverse scenarios including remote control. These allow non-experts to program robots, reducing reliance on expert engineers.",
+    "context_required": ["contributions summary", "page 3-4 section 1", "expert bottleneck", "paper structure"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "Describe the two real-world use cases mentioned where ROS-LLM has been deployed.",
+    "ground_truth": "The two use cases are: 1) A humanoid robot kitchen demonstration where the robot cooks meals based on user voice input, using imitation-learned atomic actions. 2) The Robot Air Hockey Challenge, where the framework is used as an interface for non-experts to modify control policies of KUKA IIWA arms to improve performance.",
+    "context_required": ["real-world deployments", "page 20 section 7.1", "page 20-21 section 7.2", "use cases"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.9
+    },
+    "category": "factual"
+  }
+]

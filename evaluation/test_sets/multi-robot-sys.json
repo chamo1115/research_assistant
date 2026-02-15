@@ -1,0 +1,158 @@
+[
+  {
+    "question": "What are the three primary technical modules that compose the current research framework for multi-robot cooperative exploration systems?",
+    "ground_truth": "The three primary modules are: the localization and mapping module, the cooperative planning module, and the communication module.",
+    "context_required": ["Page 7, Developmental Period section", "modular framework description"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "What are the two main communication constraints identified as primary limitations in real-world cooperative exploration?",
+    "ground_truth": "The two primary communication constraints are: bandwidth constraints and range constraints.",
+    "context_required": ["Page 3, Constrained communication section", "limitations summary"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "How many main categories are target generation methods classified into?",
+    "ground_truth": "Target generation methods are broadly classified into three categories: frontier-based methods, sample-based methods, and hybrid methods.",
+    "context_required": ["Page 12, Target Generation section", "classification of methods"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "numerical"
+  },
+  {
+    "question": "What does the acronym GMM stand for in the context of map representation?",
+    "ground_truth": "GMM stands for Gaussian Mixture Model.",
+    "context_required": ["Page 20, Map representation types", "GMM definition"],
+    "difficulty": "easy",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "factual"
+  },
+  {
+    "question": "What are the two main steps involved in most motion planning, as described in the paper?",
+    "ground_truth": "Most motion planning comprises two primary steps: path planning and trajectory optimization.",
+    "context_required": ["Page 16, Motion Planning section", "steps breakdown"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "According to Gerkey et al., how is task allocation in multi-robot cooperative exploration classified?",
+    "ground_truth": "Task allocation is classified as \"Single-task robots, multi-robot tasks, time-extended assignment\" (ST-MR-TA).",
+    "context_required": ["Page 7, Task Allocation classification", "Gerkey et al. reference"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 1.0
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What are the three key steps typically involved in the map merging process?",
+    "ground_truth": "Map merging typically involves three key steps: information exchange, coordinate alignment, and data fusion.",
+    "context_required": ["Page 10, Map Merging steps", "process description"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "What is the primary distinction between homogeneous and heterogeneous map merging?",
+    "ground_truth": "Homogeneous map merging involves merging maps of the same type and similar attributes, while heterogeneous map merging involves merging maps from different types of robots or sensors, often with varying attributes or entirely different map types.",
+    "context_required": ["Page 10-11, Homogeneous vs Heterogeneous map merging", "definitions and comparisons"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "How does the frontier-based method differ from the sample-based method in terms of computation speed and updated information?",
+    "ground_truth": "The frontier-based method achieves extremely fast computation speed but may result in less updated information. The sample-based method can target a higher amount of updated information but may lead to excessive computational loads and slower computation speed.",
+    "context_required": ["Page 12, Target Generation comparison", "Figure 6 description", "metrics explanation"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.8
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "What are the two main categories of learning-based planning methods for multi-robot exploration, and what do they generate?",
+    "ground_truth": "The two main categories are goal-level methods and action-level methods. Goal-level methods generate a navigational goal for each robot, combining target generation and task allocation. Action-level methods directly generate environmental actions for each robot, replacing all three stages with an end-to-end policy.",
+    "context_required": ["Page 18, Learning-based planning categories", "Figure 5 explanation", "method descriptions"],
+    "difficulty": "medium",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "methodology"
+  },
+  {
+    "question": "Compare and contrast the hierarchical role-cooperative strategy and the adaptive state-aware strategy in terms of their approach to handling communication constraints.",
+    "ground_truth": "The hierarchical role-cooperative strategy relies on a fixed base station or central platform, with some robots serving as relays to extend communication range, creating a layered architecture. The adaptive state-aware strategy is a distributed approach where robots proactively monitor their communication status and use predefined rules to initiate exchanges or recover from failures, often employing proactive or passive sensing mechanisms.",
+    "context_required": ["Page 22-23, Communication-aware strategies", "hierarchical vs adaptive descriptions", "Figure 9"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.6
+    },
+    "category": "comparative"
+  },
+  {
+    "question": "What are the key challenges for multi-robot cooperative exploration in extreme environments, as outlined in the paper?",
+    "ground_truth": "The key challenges include: environmental hazards (e.g., uneven terrain, GNSS denial), platform heterogeneity requiring complementary robot types, communication fragility due to complex geography, system resilience needs to handle robot failures, and hardware limitations.",
+    "context_required": ["Page 24, Exploring in Extreme Environments section", "challenges list", "DARPA SubT context"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.7
+    },
+    "category": "interpretation"
+  },
+  {
+    "question": "Explain the main open issues and limitations currently faced by learning-based planning methods in multi-robot exploration.",
+    "ground_truth": "The main issues include: simulator and training efficiency limitations (lack of parallel training support, rendering bottlenecks), limitations of action space (discretization reduces control accuracy), challenges with large-scale clusters and environments (exponential state-action space growth, computational inefficiency), and insufficient generalization ability (overfitting to training environments, poor performance in unseen scenarios).",
+    "context_required": ["Page 25, Learning-based Planning section", "open issues list", "limitations analysis"],
+    "difficulty": "hard",
+    "expected_metrics": {
+      "faithfulness": 1.0,
+      "answer_relevance": 3.0,
+      "context_recall": 0.6
+    },
+    "category": "interpretation"
+  }
+]
