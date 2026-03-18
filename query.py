@@ -5,43 +5,54 @@ RAG system for querying knowledge base with Google Gemini
 """
 
 import sys
+import argparse
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-# === CORRECT IMPORTS PER OFFICIAL DOCS ===
+# === Imports for Agent ===
 # For Chroma vector store
 from langchain_chroma import Chroma
 # For other components
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_core.documents import Document
-from langchain_classic.chains import create_retrieval_chain
-from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.callbacks import StdOutCallbackHandler
+
+# NEW AGENT IMPORTS
+from langchain.agents import create_agent
+from langchain_core.tools.retriever import create_retriever_tool
+from langchain_tavily import TavilySearch
+from langchain_core.chat_history import BaseChatMessageHistory
+from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_community.chat_message_histories import ChatMessageHistory
 
 from config import config
 
+session_histories = {}
+
 class IntelligentResearchAssistant:
-    """Main RAG system for querying the knowledge base"""
+    """Agent-based RAG system with tools and memory"""
     
-    def __init__(self, verbose: bool = False):
+    def __init__(self, verbose: bool = False, session_id: str = "default"):
         print("=" * 60)
-        print("INTELLIGENT RESEARCH ASSISTANT")
+        print("INTELLIGENT RESEARCH ASSISTANT AGENT")
         print("=" * 60)
         print(f"Model: {config.LLM_MODEL}")
         print(f"Knowledge base: {config.VECTOR_STORE_PATH}")
         print("=" * 60)
         
         self.verbose = verbose
+        self.session_id = session_id
         self.callback_handler = StdOutCallbackHandler() if verbose else None
         
         # Initialize components
         self._initialize_embeddings()
         self._initialize_vector_store()
         self._initialize_llm()
-        self._initialize_modern_qa_chain()
-        
-        print("✅ System initialized and ready!")
+        self._initialize_tools()
+        self._initialize_agent()
+
+        print("✅ Agent initialized with tools + memory!")
         print("Type 'help' for commands or 'quit' to exit\n")
     
     def _initialize_embeddings(self):
@@ -83,78 +94,138 @@ class IntelligentResearchAssistant:
             safety_settings={item["category"]: item["threshold"] for item in config.SAFETY_SETTINGS}
         )
     
-    def _initialize_modern_qa_chain(self):
-        """Create the QA chain with retrieval"""
-        # Create retriever
+    
+    def _initialize_tools(self):
+        """Create tools for the agent: PDF retriever + Tavily search"""
+
+        self.tools = []
+
+        # 1. Create retriever from vector_store
+
         self.retriever = self.vector_store.as_retriever(
-            search_kwargs={
+            search_kwargs = {
                 "k": config.RETRIEVER_K
             }
         )
-        
-        system_template = """You are an Intelligent Research Assistant. Your task is to answer questions based ONLY on the provided context.
 
-CONTEXT:
-{context}
+        # 2. Wrap retriever as a tool
 
-INSTRUCTIONS:
-1. Answer the question using ONLY information from the context above
-2. If the context doesn't contain relevant information, say: "I cannot find relevant information in the provided documents."
-3. Always cite your sources using [Source: filename, page X]
-4. Keep answers concise but complete
-5. Do not make up information or use external knowledge"""
-
-        
-        # Create prompt template
-        self.prompt_template = ChatPromptTemplate.from_messages([
-            ("system", system_template),
-            ("human", "Question: {input}")
-        ])
-
-        # Create the document processing chain (STEP 1)
-        # This defines how retrieved documents are combined and passed to the LLM
-        self.document_chain = create_stuff_documents_chain(
-            llm=self.llm,
-            prompt=self.prompt_template,
+        retriever_tool = create_retriever_tool(
+            self.retriever,
+            name="research_paper_search",
+            description="""Search through your personal research papers and PDF documents. Returns relevant chunks with source filenames and page numbers. Use this for questions about agent systems, LLM frameworks, memory, and any topics covered in document collection"""
         )
+
+        self.tools.append(retriever_tool)
+
+        # 3. Add Tavily search tool if API key is available 
+
+        if hasattr(config, 'TAVILY_API_KEY') and config.TAVILY_API_KEY:
+            try:
+                search_tool = TavilySearch(
+                    api_key=config.TAVILY_API_KEY,
+                    max_results=3,
+                    description="""Use this ONLY when the answer is not in your research papers or you believe research paper does not include the most up-to-date or best possible answer. Searches the web for current information, recent developments, or topics not covered in your document collection."""
+                )
+
+                self.tools.append(search_tool)
+                print("🌐 Web search enabled (Tavily)")
+            except Exception as e:
+                print(f"⚠️ Tavily search disabled: {e}")
+        else:
+            print("ℹ️ Web search disabled (no API key)")
+    
+
+    def _initialize_agent(self):
+
+        """Create the agent with tools and memory"""
+        # System prompt for the agent
+        system_prompt = """You are an intelligent research assistant with access to:
         
-        # Create the final retrieval chain (STEP 2)
-        # This links the retriever with the document processing chain
-        self.qa_chain = create_retrieval_chain(
-            retriever=self.retriever,
-            combine_docs_chain=self.document_chain
+        1. A collection of research papers (use research_paper_search)
+        2. Web search (use tavily_search_results_json) - only when needed
+
+        Rules: 
+        - Always check your research papers first before using web search
+        - If you find the answer in papers, cite them with the actual filename from the metadata, NOT "research_paper_search"
+        - Example citation: [Source: 2309.0786v3.pdf, Page 13]
+        - Use web search ONLY if the papers don't contain the information
+        - For follow-up questions, use the conversation history for context
+        - Be concise but thorough
+        - Maintain the total token output at less than or equal to 2048 tokens
+        """
+
+        self.agent = create_agent(
+            model=self.llm,
+            tools=self.tools,
+            system_prompt=system_prompt
         )
-        
-        print("✓ Modern RAG chain initialized (using create_retrieval_chain)")
+
+        # Set up memory wrapper
+        self.agent_with_memory = RunnableWithMessageHistory(
+            self.agent,
+            self._get_session_history,
+            input_messages_key="messages",
+            history_messages_key="chat_history"
+        )
+
+    def _get_session_history(self,session_id: str) -> BaseChatMessageHistory:
+
+        """Get or create chat history for a session"""
+
+        if session_id not in session_histories:
+            session_histories[session_id] = ChatMessageHistory()
+        return session_histories[session_id]
+    
     
     def query(self, question: str) -> Dict[str, Any]:
-        """Query the knowledge base and return response with sources"""
+        """Query using agent with tools and memory"""
         print(f"\n🔍 Query: {question}")
         print("-" * 40)
         
         try:
-            # Get response from modern QA chain
-            # Note: Uses "input" key instead of "query" in the old API
-            # STEP 1 — Manually retrieve documents
             retrieved_docs = self.retriever.invoke(question)
 
-            # STEP 2 — Run document chain directly (bypass create_retrieval_chain)
-            result = self.document_chain.invoke({
-                "input": question,
-                "context": retrieved_docs
-            })
+            # Agent invocation with session memory
+            result = self.agent_with_memory.invoke(
+                {"messages": [{"role":"user","content":question}]},
+                config={"configurable": {"session_id": self.session_id}}
+            )
 
-            # The document chain returns the final answer string directly
-            answer = result
-
-            # Use raw retrieved docs (NOT chain-returned context)
-            context_docs = retrieved_docs
+            # Extract the answer from the messages
+            messages = result.get("messages", [])
+            answer = "No answer generated"
             
-            # Format response to match your expected structure
+            if messages:
+                # Get the last message (assistant's response)
+                last_message = messages[-1]
+                
+                # Handle different message formats
+                if hasattr(last_message, 'content'):
+                    # If it's a message object with content attribute
+                    answer = last_message.content
+                elif isinstance(last_message, dict):
+                    # If it's a dictionary
+                    answer = last_message.get('content', str(last_message))
+                else:
+                    # Fallback to string representation
+                    answer = str(last_message)
+                
+                # If the answer contains structured content blocks, extract just the text
+                if isinstance(answer, list):
+                    # Extract text from content blocks
+                    text_parts = []
+                    for block in answer:
+                        if isinstance(block, dict) and block.get('type') == 'text':
+                            text_parts.append(block.get('text', ''))
+                        elif isinstance(block, str):
+                            text_parts.append(block)
+                    answer = ' '.join(text_parts) if text_parts else str(answer)
+
             response = {
                 "answer": answer,
-                "sources": self._format_sources(context_docs),
-                "retrieved_chunks": context_docs,
+                "sources": self._format_sources(retrieved_docs),
+                "retrieved_chunks": retrieved_docs,
                 "query": question
             }
             
@@ -213,116 +284,138 @@ INSTRUCTIONS:
     def show_help(self):
         """Display help information"""
         print("\n" + "=" * 60)
-        print("HELP - AVAILABLE COMMANDS")
+        print("HELP - AGENT COMMANDS")
         print("=" * 60)
-        print("📝 Query Commands:")
-        print("  Just type your question to get an answer")
-        print("  Example: 'What is retrieval-augmented generation?'")
-        print("\n⚙️ System Commands:")
-        print("  debug <question>  - Show retrieved documents")
-        print("  sources <question> - Show sources without answer")
+        print("📝 Ask any question - the agent will:")
+        print("   1. Search your research papers first")
+        print("   2. Fall back to web search if needed")
+        print("   3. Remember conversation context")
+        print("\n⚙️ Commands:")
+        print("  debug <question>  - Show raw retrieval (bypass agent)")
+        print("  history          - Show conversation history")
+        print("  clear            - Clear conversation memory")
         print("  verbose          - Toggle detailed output")
-        print("  help             - Show this help message")
-        print("  quit/exit        - Exit the program")
-        print("\nℹ️  Information:")
-        print(f"  Model: {config.LLM_MODEL}")
-        print(f"  Retrieval: Top {config.RETRIEVER_K} chunks")
-        print(f"  Min similarity: {config.SIMILARITY_THRESHOLD}")
+        print("  help             - Show this help")
+        print("  quit             - Exit")
         print("=" * 60)
 
+    def show_history(self):
+        """Display conversation history"""
+
+        history = session_histories.get(self.session_id)
+        if history and history.messages:
+            print("\n📜 Conversation History:")
+            for msg in history.messages:
+                print(f"  {msg.type}: {msg.content[:50]}...")
+        else:
+            print("No history yet")
+
+
+    def clear_history(self):
+        """Clear conversation history"""
+        if self.session_id in session_histories:
+            del session_histories[self.session_id]
+        print("✅ Conversation history cleared")
+
+
 def main():
-    """Main interactive loop"""
-    # Parse command line arguments
-    verbose = "--verbose" in sys.argv or "-v" in sys.argv
+    """Interactive loop with session support"""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--verbose', '-v', action='store_true')
+    parser.add_argument('--session', '-s', default='user_1')
+    args = parser.parse_args()
     
-    # Initialize assistant
-    assistant = IntelligentResearchAssistant(verbose=verbose)
+    assistant = IntelligentResearchAssistant(
+        verbose=args.verbose,
+        session_id=args.session
+    )
     
-    # Command history
-    history = []
-    
-    # Interactive loop
     while True:
         try:
-            # Get user input
-            user_input = input("\n🤔 Your question (or 'help'): ").strip()
+            user_input = input("\n🤔 You: ").strip()
             
             if not user_input:
                 continue
             
-            # Check for commands
             if user_input.lower() in ['quit', 'exit', 'q']:
-                print("\n👋 Goodbye! Happy researching!")
+                print("👋 Goodbye!")
                 break
-            
             elif user_input.lower() == 'help':
                 assistant.show_help()
-                continue
-            
+            elif user_input.lower() == 'history':
+                assistant.show_history()
+            elif user_input.lower() == 'clear':
+                assistant.clear_history()
+            elif user_input.lower().startswith('debug '):
+                q = user_input[6:].strip()
+                assistant.debug_retrieval(q)
             elif user_input.lower() == 'verbose':
                 assistant.verbose = not assistant.verbose
-                # Reinitialize with new verbose setting
+                #Recreate agent with new verbose setting
                 assistant.callback_handler = StdOutCallbackHandler() if assistant.verbose else None
-                assistant._initialize_modern_qa_chain()
+                assistant._initialize_agent()
                 print(f"Verbose mode: {'ON' if assistant.verbose else 'OFF'}")
                 continue
-            
-            elif user_input.lower().startswith('debug '):
-                question = user_input[6:].strip()
-                if question:
-                    assistant.debug_retrieval(question)
-                else:
-                    print("Please provide a question after 'debug'")
+            else:
+                # Reinitialize agent with new verbose setting
+                assistant._initialize_agent()  # This recreates the agent with new verbose flag
+                print(f"Verbose mode: {'ON' if assistant.verbose else 'OFF'}")
                 continue
-            
-            elif user_input.lower().startswith('sources '):
-                question = user_input[8:].strip()
-                if question:
-                    response = assistant.query(question)
-                    if response["sources"]:
-                        print(f"\n📚 Sources for: '{question}'")
-                        for i, source in enumerate(response["sources"]):
-                            print(f"\nSource {i+1}:")
-                            print(f"  From: {source['source']}")
-                            print(f"  Page: {source['page']}")
-                            print(f"  Content: {source['content_preview']}")
-                    else:
-                        print("No sources found")
-                else:
-                    print("Please provide a question after 'sources'")
-                continue
-            
-            # Normal query
-            response = assistant.query(user_input)
-            
-            # Display answer
-            print(f"\n💡 Answer: {response['answer']}")
-            
-            # Ask if user wants to see sources
-            if response["sources"]:
-                show_sources = input("\n📚 Show sources? (y/n): ").lower()
-                if show_sources == 'y':
-                    print("\nSources used:")
-                    for i, source in enumerate(response["sources"]):
-                        print(f"\n{i+1}. {source['source']} [Page {source['page']}]")
-                        print(f"   {source['content_preview']}")
-            
-            # Add to history
-            history.append({
-                "query": user_input,
-                "timestamp": datetime.now().isoformat()
-            })
-            
+                
         except KeyboardInterrupt:
-            print("\n\n👋 Interrupted. Goodbye!")
+            print("\n👋 Goodbye!")
             break
         except Exception as e:
-            print(f"\n❌ Error: {e}")
-            continue
-    
-    # Save history if needed
-    if history:
-        print(f"\n📊 Session summary: {len(history)} queries processed")
+            print(f"❌ Error: {e}")
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+## Code to chain the tools without giving an agent the power to decide when to use them (will also need to modify other functions to use this)
+#     def _initialize_modern_qa_chain(self):
+#         """Create the QA chain with retrieval"""
+#         # Create retriever
+#         self.retriever = self.vector_store.as_retriever(
+#             search_kwargs={
+#                 "k": config.RETRIEVER_K
+#             }
+#         )
+        
+#         system_template = """You are an Intelligent Research Assistant. Your task is to answer questions based ONLY on the provided context.
+
+# CONTEXT:
+# {context}
+
+# INSTRUCTIONS:
+# 1. Answer the question using ONLY information from the context above
+# 2. If the context doesn't contain relevant information, say: "I cannot find relevant information in the provided documents."
+# 3. Always cite your sources using [Source: filename, page X]
+# 4. Keep answers concise but complete
+# 5. Do not make up information or use external knowledge"""
+
+        
+#         # Create prompt template
+#         self.prompt_template = ChatPromptTemplate.from_messages([
+#             ("system", system_template),
+#             ("human", "Question: {input}")
+#         ])
+
+#         # Create the document processing chain (STEP 1)
+#         # This defines how retrieved documents are combined and passed to the LLM
+#         self.document_chain = create_stuff_documents_chain(
+#             llm=self.llm,
+#             prompt=self.prompt_template,
+#         )
+        
+#         # Create the final retrieval chain (STEP 2)
+#         # This links the retriever with the document processing chain
+#         self.qa_chain = create_retrieval_chain(
+#             retriever=self.retriever,
+#             combine_docs_chain=self.document_chain
+#         )
+        
+#         print("✓ Modern RAG chain initialized (using create_retrieval_chain)")
